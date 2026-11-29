@@ -518,6 +518,81 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
 .srcgroup .sgn{ font-size:11.5px; line-height:1.55; color:var(--text-3); margin-top:3px; }
 .srcgroup .sgn.note{ border-top:1px solid var(--line); padding-top:8px; margin-top:8px; color:var(--text-2); }
 
+/* ============================================================
+   Curriculum search
+   ============================================================ */
+.searchpill{
+  display:flex; align-items:center; gap:9px; width:100%; margin-top:14px;
+  padding:12px 14px; border-radius:var(--r-md); text-align:left;
+  background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm);
+  color:var(--text-2); font-size:13.5px; font-weight:700;
+}
+.searchpill:active{ transform:scale(.99); }
+.searchpill svg{ width:18px; height:18px; stroke:var(--primary); fill:none; stroke-width:2; stroke-linecap:round; flex:none; }
+.searchpill span{ color:var(--text); font-weight:800; }
+.searchpill small{ margin-left:auto; font-size:11px; font-weight:700; color:var(--text-3); }
+
+.searchbar{
+  display:flex; align-items:center; gap:9px; margin-top:14px; padding:11px 12px 11px 14px;
+  background:var(--card); border:1px solid var(--line-strong); border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm); position:sticky; top:calc(56px + var(--safe-t)); z-index:5;
+}
+.searchbar:focus-within{ border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft); }
+.searchbar svg{ width:18px; height:18px; stroke:var(--text-3); fill:none; stroke-width:2.1; stroke-linecap:round; flex:none; }
+.searchbar input{
+  flex:1; min-width:0; border:0; background:transparent; outline:none;
+  font-size:15px; font-weight:650; color:var(--text); padding:0;
+}
+.searchbar input::placeholder{ color:var(--text-3); font-weight:600; }
+.searchbar input::-webkit-search-cancel-button{ display:none; }
+.sclear{
+  width:26px; height:26px; border-radius:50%; flex:none; display:grid; place-items:center;
+  background:var(--card-3); color:var(--text-2); font-size:17px; font-weight:700; line-height:1;
+}
+.sclear:active{ transform:scale(.94); }
+
+.scount{ margin:14px 2px 2px; font-size:12.5px; font-weight:600; color:var(--text-2); line-height:1.5; }
+.scount b{ color:var(--text); font-weight:800; }
+.scount .scountnum{ color:var(--primary); }
+
+.slist{ display:flex; flex-direction:column; gap:9px; margin-top:10px; }
+.sresult{
+  display:block; width:100%; text-align:left; padding:12px 14px;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm);
+}
+.sresult:active{ transform:scale(.99); background:var(--card-2); }
+.smeta{
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  font-size:11px; font-weight:800; color:var(--text-3); letter-spacing:.2px;
+}
+.sbadge{
+  padding:2px 7px; border-radius:var(--r-full); background:var(--primary-soft);
+  color:var(--primary); font-size:10.5px; font-weight:900;
+}
+.sdone{
+  margin-left:2px; padding:2px 7px; border-radius:var(--r-full);
+  background:var(--ok-soft); color:var(--ok); font-size:10.5px; font-weight:900;
+}
+.stitle{
+  display:block; margin-top:5px; font-size:14.5px; font-weight:800; letter-spacing:-.2px;
+  color:var(--text); line-height:1.4;
+}
+.ssnip{
+  display:block; margin-top:5px; font-size:12.5px; line-height:1.5; color:var(--text-2);
+  overflow-wrap:anywhere;
+}
+.ssnip b{
+  display:inline-block; margin-right:6px; padding:1px 6px; border-radius:6px;
+  background:var(--card-3); color:var(--text-3); font-size:10.5px; font-weight:900;
+  vertical-align:1px;
+}
+.ssub{ display:block; margin-top:6px; font-size:11.5px; font-weight:700; color:var(--text-3); }
+.sresult mark{ background:var(--primary-soft-2); color:var(--primary-d); border-radius:3px; padding:0 2px; font-weight:800; }
+[data-theme="dark"] .sresult mark{ color:#BBD0FF; }
+.shints{ margin-top:10px; }
+.shintt{ font-size:12px; font-weight:800; color:var(--text-3); margin:0 2px; }
+
 </style>
 </head>
 <body>
@@ -552,6 +627,10 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5h16"/><path d="M7 19V11"/><path d="M12 19V5.5"/><path d="M17 19v-5"/></svg></span>
       기록
     </button>
+    <button data-act="tab" data-tab="search">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.6"/><path d="M16.1 16.1L21 21"/></svg></span>
+      검색
+    </button>
   </nav>
 </div>
 
@@ -581,7 +660,7 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     settings: { theme: 'system', rate: 1, apiKey: '', autoPlay: true, hideKo: false }
   };
 
-  var UI = { tab: 'home' };
+  var UI = { tab: 'home', q: '', limit: 40, askFocus: false };
   var L = null;               // lesson state
   var R = null;               // review state
   var rate = 1;               // current playback rate in lesson
@@ -626,6 +705,7 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="M7 19V11"/><path d="M12 19V5.5"/><path d="M17 19v-5"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M16.1 16.1L21 21"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
   };
 
@@ -876,6 +956,8 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     var html = '';
     html += '<div class="h1">오늘도 한 문장, <em>입 밖으로</em></div>';
     html += '<p class="sub">스픽 3단계로 5분 스피킹 · ' + DAYS.length + '개 레슨</p>';
+    html += '<button class="searchpill" data-act="tab" data-tab="search">' + I.search +
+      '<span>커리큘럼 문구 검색</span><small>문장 · 표현 · 뉘앙스</small></button>';
 
     html += '<div class="tracktabs" role="tablist" aria-label="트랙 선택">';
     DATA.tracks.forEach(function (tr) {
@@ -1684,11 +1766,238 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     reader.readAsText(file);
   }
 
+  /* ---------------- curriculum search ---------------- */
+  var SF = {};      // dayId  -> searchable fields
+  var CF = [];      // chapter search entries
+
+  function normQ(s) {
+    return String(s == null ? '' : s).replace(/[\u2018\u2019\u02bc]/g, "'").toLowerCase();
+  }
+  function termsOf(q) {
+    return normQ(q).split(/\s+/).filter(function (t) { return !!t; });
+  }
+  function dayFields(d) {
+    var f = [
+      { label: 'Day 제목', text: d.title, w: 6 },
+      { label: '핵심 문장', text: d.key, w: 5 },
+      { label: '한국어 뜻', text: d.keyKo, w: 5 },
+      { label: '뉘앙스', text: d.nuance, w: 2 },
+      { label: '사용법', text: d.usage, w: 2 }
+    ];
+    (d.tips || []).forEach(function (t) { f.push({ label: '팁', text: t, w: 1 }); });
+    (d.variations || []).forEach(function (v) {
+      f.push({ label: '패턴 변형', text: v.en, w: 3 });
+      f.push({ label: '패턴 변형 뜻', text: v.ko, w: 3 });
+      if (v.note) f.push({ label: '패턴 변형 설명', text: v.note, w: 1 });
+    });
+    var rp = d.roleplay || {};
+    if (rp.situation) f.push({ label: '롤플레이 상황', text: rp.situation, w: 2 });
+    if (rp.question) f.push({ label: '롤플레이 질문', text: rp.question, w: 2 });
+    if (rp.questionKo) f.push({ label: '롤플레이 질문 뜻', text: rp.questionKo, w: 2 });
+    if (rp.model) f.push({ label: '롤플레이 모범 답안', text: rp.model, w: 2 });
+    if (rp.modelKo) f.push({ label: '롤플레이 모범 답안 뜻', text: rp.modelKo, w: 2 });
+    (rp.tips || []).forEach(function (t) { f.push({ label: '롤플레이 팁', text: t, w: 1 }); });
+    return f;
+  }
+  function buildSearchIndex() {
+    DAYS.forEach(function (d) { SF[d.id] = dayFields(d); });
+    DATA.tracks.forEach(function (t) {
+      t.chapters.forEach(function (ch) {
+        CF.push({
+          ch: ch, track: t,
+          fields: [
+            { label: '챕터', text: ch.name, w: 5 },
+            { label: '챕터 소개', text: ch.subtitle || '', w: 1 }
+          ]
+        });
+      });
+    });
+  }
+
+  /* highlight every term (case-insensitive) in already-safe HTML */
+  function markAll(text, terms) {
+    var s = String(text == null ? '' : text);
+    var lower = normQ(s);
+    var ranges = [];
+    (terms || []).forEach(function (t) {
+      if (!t) return;
+      var i = 0;
+      while ((i = lower.indexOf(t, i)) >= 0) { ranges.push([i, i + t.length]); i += t.length; }
+    });
+    if (!ranges.length) return esc(s);
+    ranges.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var merged = [];
+    ranges.forEach(function (r) {
+      var last = merged[merged.length - 1];
+      if (last && r[0] <= last[1]) { if (r[1] > last[1]) last[1] = r[1]; }
+      else merged.push([r[0], r[1]]);
+    });
+    var out = '', pos = 0;
+    merged.forEach(function (r) {
+      out += esc(s.slice(pos, r[0])) + '<mark>' + esc(s.slice(r[0], r[1])) + '</mark>';
+      pos = r[1];
+    });
+    return out + esc(s.slice(pos));
+  }
+
+  /* short preview around the first match */
+  function snippetHtml(text, terms, width) {
+    var s = String(text == null ? '' : text);
+    var lower = normQ(s), best = -1;
+    (terms || []).forEach(function (t) {
+      if (!t) return;
+      var i = lower.indexOf(t);
+      if (i >= 0 && (best < 0 || i < best)) best = i;
+    });
+    if (best < 0) return '';
+    var w = width || 110;
+    if (s.length <= w) return markAll(s, terms);
+    var start = Math.max(0, best - 40);
+    var end = Math.min(s.length, start + w);
+    if (end < s.length) { var sp = s.lastIndexOf(' ', end); if (sp > best) end = sp; }
+    if (start > 0) { var sp0 = s.lastIndexOf(' ', start); start = sp0 > 0 ? sp0 + 1 : 0; }
+    var seg = s.slice(start, end);
+    return (start > 0 ? '… ' : '') + markAll(seg, terms) + (end < s.length ? ' …' : '');
+  }
+
+  /* every term must appear somewhere in the item; score ranks fields */
+  function scoreFields(fields, terms, phrase) {
+    var hits = [], score = 0, found = {}, phraseBonus = 0;
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      if (!f.text) continue;
+      var txt = normQ(f.text), n = 0, first = -1;
+      for (var k = 0; k < terms.length; k++) {
+        var idx = txt.indexOf(terms[k]);
+        if (idx >= 0) { n++; found[terms[k]] = 1; if (first < 0 || idx < first) first = idx; }
+      }
+      if (!n) continue;
+      score += f.w * n;
+      if (phrase.indexOf(' ') >= 0 && txt.indexOf(phrase) >= 0) phraseBonus = 4;
+      hits.push({ label: f.label, text: f.text, w: f.w, n: n, first: first });
+    }
+    for (var k2 = 0; k2 < terms.length; k2++) if (!found[terms[k2]]) return null;
+    hits.sort(function (a, b) { return (b.w * b.n) - (a.w * a.n) || a.first - b.first; });
+    return { score: score + phraseBonus, hits: hits };
+  }
+
+  function searchAll(q) {
+    var qq = String(q == null ? '' : q).trim();
+    var terms = termsOf(qq);
+    var out = { q: qq, terms: terms, total: 0, items: [] };
+    if (!terms.length) return out;
+    var phrase = normQ(qq);
+    var items = [];
+    DAYS.forEach(function (d) {
+      var r = scoreFields(SF[d.id] || [], terms, phrase);
+      if (r) items.push({ type: 'day', key: d.id, day: d, score: r.score, hits: r.hits });
+    });
+    CF.forEach(function (c) {
+      var r = scoreFields(c.fields, terms, phrase);
+      if (r) items.push({ type: 'chapter', key: c.ch.id, ch: c.ch, track: c.track, score: r.score, hits: r.hits });
+    });
+    items.sort(function (a, b) { return b.score - a.score; });
+    out.items = items;
+    out.total = items.length;
+    return out;
+  }
+
+  function searchItemHtml(it, terms) {
+    if (it.type === 'chapter') {
+      var tr = it.track, ch = it.ch;
+      var first = ch.days[0], last = ch.days[ch.days.length - 1];
+      return '<button class="sresult" data-act="search-open-ch" data-ch="' + ch.id + '">' +
+        '<span class="smeta"><span class="sbadge">챕터</span>' + esc(tr.id + ' · ' + tr.short) + '</span>' +
+        '<span class="stitle">' + markAll(ch.name, terms) + '</span>' +
+        (ch.subtitle ? '<span class="ssnip"><b>소개</b>' + snippetHtml(ch.subtitle, terms, 110) + '</span>' : '') +
+        '<span class="ssub">Day ' + first.n + '–' + last.n + ' · ' + ch.days.length + '개 레슨</span>' +
+        '</button>';
+    }
+    var d = it.day, t = TRACK[d.trackId], meta = CH[d.chapterId];
+    var label = (t.chapters.length > 1 && meta) ? meta.ch.name : t.short;
+    var done = S.progress[d.id] && S.progress[d.id].done;
+    var h = '<span class="smeta"><span class="sbadge">' + esc(t.id) + '</span>' +
+      esc(label) + ' · Day ' + d.n + (done ? '<span class="sdone">완료</span>' : '') + '</span>' +
+      '<span class="stitle">' + markAll(d.title, terms) + '</span>';
+    var used = 0;
+    it.hits.slice(0, 4).forEach(function (hit) {
+      if (hit.label === 'Day 제목' || hit.label === '유닛 제목') return; // already the headline
+      if (used >= 3) return;
+      var sn = snippetHtml(hit.text, terms, 110);
+      if (sn) { used++; h += '<span class="ssnip"><b>' + esc(hit.label) + '</b>' + sn + '</span>'; }
+    });
+    return '<button class="sresult" data-act="search-open" data-day="' + d.id + '">' + h + '</button>';
+  }
+
+  function searchHintsHtml() {
+    var hints = ['면담', '일정', 'meeting', '뉘앙스', '회의', '부탁'];
+    var h = '<div class="shints"><div class="shintt">이런 검색어는 어때요?</div><div class="chips" style="padding-top:8px">';
+    hints.forEach(function (q) {
+      h += '<button class="chip" data-act="search-set" data-q="' + esc(q) + '">' + esc(q) + '</button>';
+    });
+    h += '</div></div>';
+    h += '<div class="empty" style="margin-top:14px"><div class="emoji">🔎</div><h3>어느 Day에 있던 문장이든</h3>' +
+      '<p>Day 제목, 핵심 문장, 한국어 뜻, 뉘앙스 해설,<br>패턴 변형과 롤플레이 대사까지 한 번에 찾아요.<br>영어·한국어 구분 없이 대소문자도 가리지 않아요.</p></div>';
+    return h;
+  }
+
+  function updateSearchResults() {
+    var res = searchAll(UI.q);
+    var cnt = $('#scount'), box = $('#sresults'), clr = $('#search-clear');
+    if (clr) clr.hidden = !String(UI.q || '').trim();
+    if (!cnt || !box) return;
+    if (!res.terms.length) {
+      cnt.innerHTML = '무엇이든 좋아요 — 문장, 표현, 해설까지 찾아드려요.';
+      box.innerHTML = searchHintsHtml();
+      return;
+    }
+    if (!res.total) {
+      cnt.innerHTML = '<b>' + esc(res.q) + '</b> — 맞는 문구를 찾지 못했어요.';
+      box.innerHTML = '<div class="empty" style="margin-top:6px"><div class="emoji">🫥</div><h3>검색 결과가 없어요</h3>' +
+        '<p>다른 단어로 시도해 보세요.<br>영어는 원형 그대로(예: schedule),<br>한국어는 짧은 낱말(예: 면담)이 잘 맞아요.</p></div>';
+      return;
+    }
+    var limit = UI.limit || 40;
+    var shown = Math.min(limit, res.total);
+    var h = '';
+    res.items.slice(0, shown).forEach(function (it) { h += searchItemHtml(it, res.terms); });
+    if (res.total > shown) {
+      h += '<div style="margin-top:12px"><button class="btn block sm" data-act="search-more">더 보기 (' +
+        (res.total - shown) + '건)</button></div>';
+    }
+    cnt.innerHTML = '<b>' + esc(res.q) + '</b> 검색 결과 <b class="scountnum">' + res.total + '</b>건' +
+      (res.total > shown ? ' · 상위 ' + shown + '건 표시' : '');
+    box.innerHTML = h;
+  }
+
+  function renderSearch(focus) {
+    UI.tab = 'search';
+    var q = UI.q || '';
+    var h = '<div class="h1">커리큘럼 <em>검색</em></div>' +
+      '<p class="sub">Day 제목·핵심 문장·뉘앙스·패턴 변형·롤플레이까지 · 영어/한국어 구분 없이</p>' +
+      '<div class="searchbar" id="searchbar">' + I.search +
+      '<input id="search-input" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="커리큘럼 검색" placeholder="예: schedule, 면담, 뉘앙스" value="' + esc(q) + '">' +
+      '<button id="search-clear" class="sclear" data-act="search-clear" aria-label="검색어 지우기"' + (q ? '' : ' hidden') + '>&times;</button>' +
+      '</div>' +
+      '<div id="scount" class="scount" aria-live="polite"></div>' +
+      '<div id="sresults" class="slist"></div>';
+    $('#main').innerHTML = h;
+    updateSearchResults();
+    if (focus) {
+      var inp = $('#search-input');
+      if (inp && inp.focus) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    }
+  }
+
+  buildSearchIndex();
+
   /* ---------------- router ---------------- */
   function render() {
     if (UI.tab === 'home') renderHome();
     else if (UI.tab === 'review') renderReview();
+    else if (UI.tab === 'search') renderSearch(UI.askFocus);
     else renderStats();
+    UI.askFocus = false;
     updateChrome();
     window.scrollTo(0, 0);
   }
@@ -1712,8 +2021,33 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     }
     if (act === 'tab') {
       UI.tab = el.getAttribute('data-tab');
+      if (UI.tab === 'search') UI.askFocus = true;
       if (UI.tab !== 'review') R = null;
       render();
+      return;
+    }
+    // ---- search ----
+    if (act === 'search-clear') {
+      UI.q = ''; UI.limit = 40;
+      var si = $('#search-input');
+      if (si) { si.value = ''; if (si.focus) si.focus(); }
+      updateSearchResults();
+      return;
+    }
+    if (act === 'search-set') {
+      UI.q = el.getAttribute('data-q') || '';
+      UI.limit = 40;
+      var si2 = $('#search-input');
+      if (si2) si2.value = UI.q;
+      updateSearchResults();
+      return;
+    }
+    if (act === 'search-more') { UI.limit = (UI.limit || 40) + 40; updateSearchResults(); return; }
+    if (act === 'search-open') { openLesson(el.getAttribute('data-day')); return; }
+    if (act === 'search-open-ch') {
+      var meta2 = CH[el.getAttribute('data-ch')];
+      if (meta2) { S.track = meta2.track.id; S.chapter[S.track] = meta2.ch.id; save(); }
+      UI.tab = 'home'; render();
       return;
     }
     if (act === 'day') { openLesson(el.getAttribute('data-day')); return; }
@@ -1871,6 +2205,15 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     }
   });
 
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.id === 'search-input') {
+      UI.q = t.value;
+      UI.limit = 40;
+      updateSearchResults();
+    }
+  });
+
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t && t.id === 'restore-file') {
@@ -1920,6 +2263,7 @@ button{ border:0; background:none; cursor:pointer; padding:0; }
     evaluate: evaluate,
     backupJson: backupJson,
     restore: applyBackup,
+    search: searchAll,
     reset: function () { S.progress = {}; S.days = {}; S.streak = { count: 0, last: '' }; save(); render(); }
   };
 })();
